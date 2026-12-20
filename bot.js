@@ -109,7 +109,7 @@ function check() {
     }, CFG.stayMs)
   })
 
-  bot.on('kicked', r => done('кик/бан: ' + String(r).slice(0, 150)))
+  bot.on('kicked', r => done('кик/бан: ' + JSON.stringify(r).slice(0, 300)))
   bot.on('error', e => { console.log(e.message); done(e.message.slice(0, 150)) })
   bot.on('end', () => done('соединение закрыто'))
 }
