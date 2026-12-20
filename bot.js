@@ -46,6 +46,7 @@ function check() {
   const done = (why) => {
     if (finished) return
     finished = true
+    console.log(new Date().toISOString(), 'done:', why || 'ok')
     clearTimeout(joinTimer)
     try { bot.quit() } catch (e) {}
     if (why && Date.now() - lastErr > 3600000) {
@@ -59,7 +60,10 @@ function check() {
 
   // вход на пиратском сервере (AuthMe и подобные)
   let sentAuth = 0
+  bot.on('login', () => console.log('login ok (на сервере)'))
+  bot.on('spawn', () => console.log('spawn'))
   bot.on('messagestr', (m) => {
+    console.log('chat:', m.slice(0, 120))
     if (!CFG.pass || Date.now() - sentAuth < 3000) return
     const s = m.toLowerCase()
     if (s.includes('/register') || s.includes('зарегистр')) {
