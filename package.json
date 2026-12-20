@@ -1,0 +1,7 @@
+{
+  "name": "mc-territory-alert",
+  "version": "1.0.0",
+  "main": "bot.js",
+  "scripts": { "start": "node bot.js" },
+  "dependencies": { "mineflayer": "^4.33.0" }
+}
