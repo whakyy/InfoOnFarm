@@ -13,7 +13,9 @@ const CFG = {
   base: { x: +(E.BASE_X || 0), z: +(E.BASE_Z || 0) },
   radius: +(E.RADIUS || 50),
   friends: (E.FRIENDS || '').split(',').map(s => s.trim()).filter(Boolean),
-  everyMin: +(E.CHECK_MIN || 30),               // как часто заходить
+  pass: E.MC_PASS || '',                        // пароль для /login и /register на пиратском сервере
+  area: (E.AREA || '').split(',').map(Number),  // прямоугольник: x1,z1,x2,z2 (если задан, радиус не нужен)
+  everyMin: +(E.CHECK_MIN || 30),              // как часто заходить
   stayMs: +(E.STAY_SEC || 25) * 1000            // сколько ждать после входа, пока прогрузится мир
 }
 
@@ -55,6 +57,18 @@ function check() {
 
   const joinTimer = setTimeout(() => done('не удалось зайти за 90 сек'), 90000)
 
+  // вход на пиратском сервере (AuthMe и подобные)
+  let sentAuth = 0
+  bot.on('messagestr', (m) => {
+    if (!CFG.pass || Date.now() - sentAuth < 3000) return
+    const s = m.toLowerCase()
+    if (s.includes('/register') || s.includes('зарегистр')) {
+      sentAuth = Date.now(); bot.chat(`/register ${CFG.pass} ${CFG.pass}`)
+    } else if (s.includes('/login') || s.includes('авториз') || s.includes('войдите')) {
+      sentAuth = Date.now(); bot.chat(`/login ${CFG.pass}`)
+    }
+  })
+
   bot.once('spawn', () => {
     clearTimeout(joinTimer)
     // ждём, пока прогрузятся чанки и игроки вокруг
@@ -76,7 +90,12 @@ function check() {
         if (!e || p.username === bot.username) continue
         if (CFG.friends.includes(p.username)) continue
         const d = Math.hypot(e.position.x - CFG.base.x, e.position.z - CFG.base.z)
-        if (d <= CFG.radius) {
+        const A = CFG.area
+        const inside = A.length === 4 && A.every(Number.isFinite)
+          ? e.position.x >= Math.min(A[0], A[2]) && e.position.x <= Math.max(A[0], A[2]) &&
+            e.position.z >= Math.min(A[1], A[3]) && e.position.z <= Math.max(A[1], A[3])
+          : d <= CFG.radius
+        if (inside) {
           found.push(`${p.username}: ${Math.round(e.position.x)} ${Math.round(e.position.y)} ${Math.round(e.position.z)} (${Math.round(d)} бл.)`)
         }
       }
